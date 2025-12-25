@@ -1,5 +1,5 @@
 import { Marker, Tooltip } from 'react-leaflet';
-import { Icon, DivIcon } from 'leaflet';
+import { DivIcon } from 'leaflet';
 import type { FirmLocation } from '../types';
 
 interface FirmMarkerProps {
