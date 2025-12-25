@@ -4,6 +4,7 @@ import Map from './components/Map';
 import FirmMarker from './components/FirmMarker';
 import FirmDetailModal from './components/FirmDetailModal';
 import AddFirmModal from './components/AddFirmModal';
+import SearchControl from './components/SearchControl';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import type { FirmLocation } from './types';
 import { initialFirms } from './data/firms';
@@ -12,6 +13,7 @@ function App() {
   const [firms, setFirms] = useState<FirmLocation[]>(initialFirms);
   const [selectedFirm, setSelectedFirm] = useState<FirmLocation | null>(null);
   const [addFirmLocation, setAddFirmLocation] = useState<LatLng | null>(null);
+  const [searchSelectedFirm, setSearchSelectedFirm] = useState<FirmLocation | null>(null);
 
   const handleMarkerClick = (firm: FirmLocation) => {
     setSelectedFirm(firm);
@@ -29,9 +31,15 @@ function App() {
     setFirms(prev => [...prev, firm]);
   };
 
+  const handleSearchSelect = (firm: FirmLocation) => {
+    setSearchSelectedFirm(firm);
+    setSelectedFirm(firm);
+    setTimeout(() => setSearchSelectedFirm(null), 100);
+  };
+
   return (
     <div className="relative">
-      <Map onMapClick={handleMapClick}>
+      <Map onMapClick={handleMapClick} selectedFirm={searchSelectedFirm}>
         <MarkerClusterGroup>
           {firms.map(firm => (
             <FirmMarker
@@ -42,6 +50,8 @@ function App() {
           ))}
         </MarkerClusterGroup>
       </Map>
+
+      <SearchControl firms={firms} onSelectFirm={handleSearchSelect} />
 
       {selectedFirm && (
         <FirmDetailModal

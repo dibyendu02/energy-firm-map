@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 interface MapProps {
   children?: React.ReactNode;
   onMapClick?: (latlng: LatLng) => void;
+  selectedFirm?: { lat: number; lng: number } | null;
 }
 
 interface UserLocation {
@@ -36,7 +37,19 @@ function FlyToLocation({ location }: { location: UserLocation | null }) {
   return null;
 }
 
-export default function Map({ children, onMapClick }: MapProps) {
+function FlyToFirm({ firm }: { firm: { lat: number; lng: number } | null }) {
+  const map = useMap();
+
+  if (firm) {
+    map.flyTo([firm.lat, firm.lng], 14, {
+      duration: 1.5
+    });
+  }
+
+  return null;
+}
+
+export default function Map({ children, onMapClick, selectedFirm }: MapProps) {
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [isLocating, setIsLocating] = useState(false);
 
@@ -83,6 +96,7 @@ export default function Map({ children, onMapClick }: MapProps) {
         <ZoomControl position="bottomright" />
         <MapClickHandler onClick={onMapClick} />
         <FlyToLocation location={userLocation} />
+        <FlyToFirm firm={selectedFirm || null} />
         {userLocation && (
           <Circle
             center={[userLocation.lat, userLocation.lng]}
