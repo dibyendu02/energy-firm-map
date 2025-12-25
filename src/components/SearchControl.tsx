@@ -61,16 +61,20 @@ export default function SearchControl({ firms, onSelectFirm, onExpandChange }: S
   };
 
   return (
-    <div ref={searchRef} className="absolute top-4 left-4 right-4 md:left-auto md:right-4 z-[1000]">
+    <div ref={searchRef} className="absolute top-4 right-4 z-[1000]">
       <div className="relative flex items-center justify-end">
         {/* Search Input - Expands from right */}
         <div
-          className={`transition-all duration-300 ease-in-out mr-2 ${
-            isExpanded ? 'flex-1 md:w-80 md:flex-none' : 'w-0'
-          }`}
-          style={{ overflow: isExpanded ? 'visible' : 'hidden' }}
+          className="overflow-hidden transition-[width,margin] duration-300 ease-out"
+          style={{
+            width: isExpanded ? 'min(calc(100vw - 6rem), 320px)' : '0px',
+            marginRight: isExpanded ? '8px' : '0px',
+          }}
         >
-          <div className="relative w-full md:w-80 h-[46px] flex items-center">
+          <div
+            className="relative h-[46px] flex items-center"
+            style={{ width: 'min(calc(100vw - 6rem), 320px)' }}
+          >
             <input
               ref={inputRef}
               type="text"
