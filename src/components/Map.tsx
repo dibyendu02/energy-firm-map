@@ -1,6 +1,6 @@
 import { MapContainer, TileLayer, useMapEvents, useMap, Circle, ZoomControl } from 'react-leaflet';
 import { LatLng } from 'leaflet';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import 'leaflet/dist/leaflet.css';
 
 interface MapProps {
@@ -25,26 +25,30 @@ function MapClickHandler({ onClick }: { onClick?: (latlng: LatLng) => void }) {
   return null;
 }
 
-function FlyToLocation({ location }: { location: UserLocation | null }) {
+function FlyToLocation({ location, trigger }: { location: UserLocation | null; trigger: number }) {
   const map = useMap();
 
-  if (location) {
-    map.flyTo([location.lat, location.lng], 13, {
-      duration: 1.5
-    });
-  }
+  useEffect(() => {
+    if (location && trigger > 0) {
+      map.flyTo([location.lat, location.lng], 13, {
+        duration: 1.5
+      });
+    }
+  }, [trigger, location, map]);
 
   return null;
 }
 
-function FlyToFirm({ firm }: { firm: { lat: number; lng: number } | null }) {
+function FlyToFirm({ firm, trigger }: { firm: { lat: number; lng: number } | null; trigger: number }) {
   const map = useMap();
 
-  if (firm) {
-    map.flyTo([firm.lat, firm.lng], 14, {
-      duration: 1.5
-    });
-  }
+  useEffect(() => {
+    if (firm && trigger > 0) {
+      map.flyTo([firm.lat, firm.lng], 14, {
+        duration: 1.5
+      });
+    }
+  }, [trigger, firm, map]);
 
   return null;
 }
@@ -52,10 +56,18 @@ function FlyToFirm({ firm }: { firm: { lat: number; lng: number } | null }) {
 export default function Map({ children, onMapClick, selectedFirm }: MapProps) {
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [isLocating, setIsLocating] = useState(false);
+  const [locationTrigger, setLocationTrigger] = useState(0);
+  const [firmTrigger, setFirmTrigger] = useState(0);
 
   // Center map on Germany
   const center: [number, number] = [51.1657, 10.4515];
   const zoom = 6;
+
+  useEffect(() => {
+    if (selectedFirm) {
+      setFirmTrigger(prev => prev + 1);
+    }
+  }, [selectedFirm]);
 
   const handleLocate = () => {
     setIsLocating(true);
@@ -66,6 +78,7 @@ export default function Map({ children, onMapClick, selectedFirm }: MapProps) {
             lat: position.coords.latitude,
             lng: position.coords.longitude,
           });
+          setLocationTrigger(prev => prev + 1);
           setIsLocating(false);
         },
         (error) => {
@@ -95,8 +108,8 @@ export default function Map({ children, onMapClick, selectedFirm }: MapProps) {
         />
         <ZoomControl position="bottomright" />
         <MapClickHandler onClick={onMapClick} />
-        <FlyToLocation location={userLocation} />
-        <FlyToFirm firm={selectedFirm || null} />
+        <FlyToLocation location={userLocation} trigger={locationTrigger} />
+        <FlyToFirm firm={selectedFirm || null} trigger={firmTrigger} />
         {userLocation && (
           <Circle
             center={[userLocation.lat, userLocation.lng]}
@@ -112,11 +125,11 @@ export default function Map({ children, onMapClick, selectedFirm }: MapProps) {
       </MapContainer>
 
       {/* Location Control */}
-      <div className="absolute bottom-32 right-4 z-[1000]">
+      <div className="absolute bottom-36 right-4 z-[1000]">
         <button
           onClick={handleLocate}
           disabled={isLocating}
-          className="bg-white hover:bg-gray-50 p-3 rounded-md shadow-lg border-2 border-gray-300 transition-all hover:shadow-xl disabled:opacity-50"
+          className="bg-white hover:bg-gray-50 h-[46px] w-[46px] flex items-center justify-center rounded-lg shadow-lg border-2 border-gray-300 transition-all hover:shadow-xl disabled:opacity-50"
           title="Locate Me"
           aria-label="Locate Me"
         >

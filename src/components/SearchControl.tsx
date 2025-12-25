@@ -4,15 +4,22 @@ import type { FirmLocation } from '../types';
 interface SearchControlProps {
   firms: FirmLocation[];
   onSelectFirm: (firm: FirmLocation) => void;
+  onExpandChange?: (isExpanded: boolean) => void;
 }
 
-export default function SearchControl({ firms, onSelectFirm }: SearchControlProps) {
+export default function SearchControl({ firms, onSelectFirm, onExpandChange }: SearchControlProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [filteredFirms, setFilteredFirms] = useState<FirmLocation[]>([]);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (onExpandChange) {
+      onExpandChange(isExpanded);
+    }
+  }, [isExpanded, onExpandChange]);
 
   useEffect(() => {
     if (searchQuery.trim()) {
@@ -57,15 +64,19 @@ export default function SearchControl({ firms, onSelectFirm }: SearchControlProp
     <div ref={searchRef} className="absolute top-4 right-4 z-[1000]">
       <div className="relative flex items-center justify-end">
         {/* Search Input - Expands from right */}
-        {isExpanded && (
-          <div className="relative mr-2 w-80 animate-slideIn">
+        <div
+          className={`overflow-hidden transition-all duration-300 ease-in-out mr-2 ${
+            isExpanded ? 'w-80' : 'w-0'
+          }`}
+        >
+          <div className="relative w-80 h-[46px] flex items-center">
             <input
               ref={inputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search for firms..."
-              className="w-full px-4 py-3 pl-12 pr-4 bg-white rounded-lg shadow-lg border-2 border-gray-200 focus:border-purple-500 focus:outline-none transition-all"
+              className="w-full h-full px-4 py-2 pl-12 pr-4 bg-white rounded-lg shadow-lg border-2 border-gray-200 focus:border-purple-500 focus:outline-none transition-all"
             />
             <svg
               className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
@@ -125,12 +136,12 @@ export default function SearchControl({ firms, onSelectFirm }: SearchControlProp
               </div>
             )}
           </div>
-        )}
+        </div>
 
         {/* Search Icon Button */}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="bg-white hover:bg-gray-50 p-3 rounded-lg shadow-lg border-2 border-gray-200 transition-all hover:shadow-xl hover:border-purple-300"
+          className="bg-white hover:bg-gray-50 h-[46px] w-[46px] flex items-center justify-center rounded-lg shadow-lg border-2 border-gray-200 transition-all hover:shadow-xl hover:border-purple-300"
           title="Search Firms"
           aria-label="Search Firms"
         >

@@ -14,6 +14,7 @@ function App() {
   const [selectedFirm, setSelectedFirm] = useState<FirmLocation | null>(null);
   const [addFirmLocation, setAddFirmLocation] = useState<LatLng | null>(null);
   const [searchSelectedFirm, setSearchSelectedFirm] = useState<FirmLocation | null>(null);
+  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
 
   const handleMarkerClick = (firm: FirmLocation) => {
     setSelectedFirm(firm);
@@ -51,7 +52,7 @@ function App() {
         </MarkerClusterGroup>
       </Map>
 
-      <SearchControl firms={firms} onSelectFirm={handleSearchSelect} />
+      <SearchControl firms={firms} onSelectFirm={handleSearchSelect} onExpandChange={setIsSearchExpanded} />
 
       {selectedFirm && (
         <FirmDetailModal
@@ -70,7 +71,9 @@ function App() {
       )}
 
       {/* Header with instructions */}
-      <div className="absolute top-4 left-4 bg-white rounded-xl shadow-xl p-5 z-[999] max-w-xs border border-gray-100">
+      <div className={`absolute top-4 left-4 bg-white rounded-xl shadow-xl p-5 z-[999] max-w-xs border border-gray-100 transition-opacity duration-300 ${
+        isSearchExpanded ? 'md:opacity-100 opacity-0 pointer-events-none md:pointer-events-auto' : 'opacity-100'
+      }`}>
         <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-2">
           Energy Firms Map
         </h1>
