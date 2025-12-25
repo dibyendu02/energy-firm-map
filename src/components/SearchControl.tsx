@@ -42,7 +42,13 @@ export default function SearchControl({ firms, onSelectFirm, onExpandChange }: S
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+      if (!searchRef.current) return;
+      const target = event.target as Node;
+      const rect = searchRef.current.getBoundingClientRect();
+      const { clientX, clientY } = event;
+      const isInsideByNode = searchRef.current.contains(target);
+      const isInsideByCoords = clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+      if (!isInsideByNode && !isInsideByCoords) {
         setIsExpanded(false);
         setShowResults(false);
         setSearchQuery('');
@@ -110,38 +116,43 @@ export default function SearchControl({ firms, onSelectFirm, onExpandChange }: S
               </button>
             )}
 
-            {/* Results Dropdown */}
-            {isExpanded && showResults && filteredFirms.length > 0 && (
-              <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-xl border border-gray-200 max-h-80 overflow-y-auto z-10">
-                {filteredFirms.map((firm) => (
-                  <button
-                    key={firm.id}
-                    onClick={() => handleSelectFirm(firm)}
-                    className="w-full px-4 py-3 text-left hover:bg-purple-50 transition-colors border-b border-gray-100 last:border-b-0"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="text-2xl">
-                        {firm.type === 'solar' ? '☀️' : '💨'}
-                      </div>
-                      <div className="flex-1">
-                        <div className="font-semibold text-gray-900">{firm.name}</div>
-                        <div className="text-xs text-gray-500 capitalize mt-0.5">
-                          {firm.type} • {firm.capacity} • {firm.status}
-                        </div>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
 
-            {isExpanded && showResults && searchQuery.trim() && filteredFirms.length === 0 && (
-              <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-xl border border-gray-200 px-4 py-3 z-10">
-                <div className="text-gray-500 text-sm">No firms found</div>
-              </div>
-            )}
+
+
           </div>
         </div>
+
+        {/* Results Dropdown */}
+        {isExpanded && showResults && (
+          <div
+            className="absolute top-full mt-2 bg-white rounded-lg shadow-xl border border-gray-200 max-h-80 overflow-y-auto z-10"
+            style={{ right: '54px', width: 'min(calc(100vw - 6rem), 320px)' }}
+          >
+            {filteredFirms.length > 0 ? (
+              filteredFirms.map((firm) => (
+                <button
+                  key={firm.id}
+                  onClick={() => handleSelectFirm(firm)}
+                  className="w-full px-4 py-3 text-left hover:bg-purple-50 transition-colors border-b border-gray-100 last:border-b-0"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="text-2xl">
+                      {firm.type === 'solar' ? '☀️' : '💨'}
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-semibold text-gray-900">{firm.name}</div>
+                      <div className="text-xs text-gray-500 capitalize mt-0.5">
+                        {firm.type} • {firm.capacity} • {firm.status}
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              ))
+            ) : (
+              <div className="px-4 py-3 text-gray-500 text-sm">No firms found</div>
+            )}
+          </div>
+        )}
 
         {/* Search Icon Button */}
         <button
