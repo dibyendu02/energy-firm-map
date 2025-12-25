@@ -61,15 +61,16 @@ export default function SearchControl({ firms, onSelectFirm, onExpandChange }: S
   };
 
   return (
-    <div ref={searchRef} className="absolute top-4 right-4 z-[1000]">
+    <div ref={searchRef} className="absolute top-4 left-4 right-4 md:left-auto md:right-4 z-[1000]">
       <div className="relative flex items-center justify-end">
         {/* Search Input - Expands from right */}
         <div
-          className={`overflow-hidden transition-all duration-300 ease-in-out mr-2 ${
-            isExpanded ? 'w-80' : 'w-0'
+          className={`transition-all duration-300 ease-in-out mr-2 ${
+            isExpanded ? 'flex-1 md:w-80 md:flex-none' : 'w-0'
           }`}
+          style={{ overflow: isExpanded ? 'visible' : 'hidden' }}
         >
-          <div className="relative w-80 h-[46px] flex items-center">
+          <div className="relative w-full md:w-80 h-[46px] flex items-center">
             <input
               ref={inputRef}
               type="text"
@@ -106,7 +107,7 @@ export default function SearchControl({ firms, onSelectFirm, onExpandChange }: S
             )}
 
             {/* Results Dropdown */}
-            {showResults && filteredFirms.length > 0 && (
+            {isExpanded && showResults && filteredFirms.length > 0 && (
               <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-xl border border-gray-200 max-h-80 overflow-y-auto z-10">
                 {filteredFirms.map((firm) => (
                   <button
@@ -130,7 +131,7 @@ export default function SearchControl({ firms, onSelectFirm, onExpandChange }: S
               </div>
             )}
 
-            {showResults && searchQuery.trim() && filteredFirms.length === 0 && (
+            {isExpanded && showResults && searchQuery.trim() && filteredFirms.length === 0 && (
               <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-xl border border-gray-200 px-4 py-3 z-10">
                 <div className="text-gray-500 text-sm">No firms found</div>
               </div>
@@ -141,7 +142,7 @@ export default function SearchControl({ firms, onSelectFirm, onExpandChange }: S
         {/* Search Icon Button */}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="bg-white hover:bg-gray-50 h-[46px] w-[46px] flex items-center justify-center rounded-lg shadow-lg border-2 border-gray-200 transition-all hover:shadow-xl hover:border-purple-300"
+          className="bg-white hover:bg-gray-50 h-[46px] w-[46px] flex items-center justify-center rounded-lg shadow-lg border-2 border-gray-200 transition-all hover:shadow-xl hover:border-purple-300 flex-shrink-0"
           title="Search Firms"
           aria-label="Search Firms"
         >
